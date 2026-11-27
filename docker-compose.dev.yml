@@ -1,0 +1,16 @@
+# Sviluppo: compila l'immagine dal codice locale.
+#   docker compose -f docker-compose.dev.yml up --build
+services:
+  twitch-first-chat:
+    build:
+      context: .
+      args:
+        VERSION: dev
+    image: twitch-first-chat:dev
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    ports:
+      - "${HOST_PORT:-3977}:3977"
+    volumes:
+      - ./data:/data

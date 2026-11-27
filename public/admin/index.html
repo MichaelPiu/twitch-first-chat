@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Chat · Dashboard</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-icon"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4.3 2 3 5.4v13.8h4.7V22h2.6l2.6-2.8h3.9l5.2-5.2V2H4.3Zm15.9 11.1-3 3h-4.7l-2.6 2.6v-2.6H5.9V3.7h14.3v9.4Z"/><path fill="currentColor" d="M15.5 6.8h1.8v5.1h-1.8zM10.8 6.8h1.8v5.1h-1.8z"/></svg></div>
+      <div><h1>First Chat</h1><small>Notifica al primo messaggio di ogni utente nella live</small></div>
+    </div>
+    <div class="pills">
+      <span class="pill"><span class="dot" id="pillTwitchDot"></span><span id="pillTwitch">Twitch</span></span>
+      <span class="pill"><span class="dot" id="pillLiveDot"></span><span id="pillLive">Offline</span></span>
+      <span class="pill"><span class="dot" id="pillObsDot"></span><span id="pillObs">OBS</span></span>
+      <button class="btn sm" id="logout">Esci</button>
+    </div>
+  </header>
+
+  <div class="banner-msg" id="wsBanner" hidden>Connessione al server persa, riconnessione in corso…</div>
+
+  <div class="grid">
+    <!-- Twitch -->
+    <section class="card span-5" id="twitchCard">
+      <div class="card-head"><h2>Account Twitch</h2><span class="small muted" id="esState"></span></div>
+      <div id="twitchError" class="banner-msg" hidden></div>
+
+      <div id="credsBox" hidden>
+        <p class="small muted" style="margin-top:0">Crea un'applicazione su <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">dev.twitch.tv/console/apps</a> (vedi README) e inserisci qui le credenziali. Restano solo sul server.</p>
+        <label class="field"><span>Client ID</span><input type="text" id="clientId" autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span>Client Secret <em class="muted" id="secretHint"></em></span><input type="password" id="clientSecret" autocomplete="off" placeholder="Lascia vuoto per non modificarlo"></label>
+        <button class="btn" id="saveCreds">Salva credenziali</button>
+      </div>
+
+      <div id="connectBox" hidden>
+        <p class="small muted">Collega l'account del canale. Twitch mostrerà un codice da inserire su <strong>twitch.tv/activate</strong>.</p>
+        <button class="btn primary" id="connect">Collega Twitch</button>
+      </div>
+
+      <div id="deviceBox" hidden>
+        <p class="small" style="margin:0">1. Apri <a id="deviceLink" target="_blank" rel="noopener">twitch.tv/activate</a> con l'account del canale<br>2. Inserisci questo codice e autorizza:</p>
+        <div class="device-code" id="deviceCode">––––––––</div>
+        <div class="row"><span class="small muted" id="deviceExp"></span><button class="btn sm" id="cancelDevice">Annulla</button></div>
+      </div>
+
+      <div id="connectedBox" hidden>
+        <div class="user"><img id="bcAvatar" alt="" referrerpolicy="no-referrer"><div><strong id="bcName"></strong><div class="small muted" id="bcLogin"></div></div></div>
+        <dl class="kv" style="margin-top:14px">
+          <dt>EventSub</dt><dd id="esDetail"></dd>
+          <dt>Token</dt><dd id="tokDetail"></dd>
+        </dl>
+        <div class="row" style="margin-top:14px">
+          <button class="btn sm" id="reconnect">Riconnetti</button>
+          <button class="btn sm danger" id="disconnect">Scollega</button>
+          <button class="btn sm" id="editCreds">Credenziali</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live -->
+    <section class="card span-7">
+      <div class="card-head"><h2>Live corrente</h2></div>
+      <dl class="kv">
+        <dt>Stato</dt><dd id="liveState">—</dd>
+        <dt>Stream ID</dt><dd class="mono" id="streamId">—</dd>
+        <dt>Iniziata</dt><dd id="startedAt">—</dd>
+        <dt>Utenti notificati</dt><dd><strong id="notifiedCount">0</strong></dd>
+        <dt>Widget OBS connessi</dt><dd id="obsCount">0</dd>
+      </dl>
+      <h3 style="font-size:15px;margin:18px 0 8px">URL per OBS (Browser Source)</h3>
+      <div class="code-box"><code id="obsUrl"></code><button class="btn sm" id="copyUrl">Copia</button></div>
+      <p class="small muted" style="margin:8px 0 0">Larghezza/altezza della sorgente uguali alla tela: 1920×1080 oppure 2560×1440. La scala si adatta da sola.
+        <button class="btn sm" id="rotateKey" style="margin-left:4px">Rigenera chiave</button></p>
+    </section>
+
+    <!-- Anteprima -->
+    <section class="card span-7">
+      <div class="card-head">
+        <h2>Anteprima</h2>
+        <div class="row">
+          <label class="row small"><span class="switch"><input type="checkbox" id="previewSound"><i></i></span> Audio in anteprima</label>
+        </div>
+      </div>
+      <div class="preview" id="preview"><iframe id="previewFrame" title="Anteprima widget" tabindex="-1"></iframe></div>
+      <div class="row" style="margin-top:12px">
+        <input type="text" id="testName" value="MarioRossi" style="max-width:220px" aria-label="Nome di prova">
+        <button class="btn primary" id="test">Invia notifica di prova</button>
+      </div>
+      <p class="small muted" style="margin:8px 0 0">La prova compare anche in OBS e non modifica la lista degli utenti notificati.</p>
+    </section>
+
+    <!-- Impostazioni -->
+    <section class="card span-5">
+      <div class="card-head"><h2>Impostazioni</h2><span class="small muted" id="saved"></span></div>
+      <div class="toggle"><span>Notifiche attive</span><label class="switch"><input type="checkbox" data-k="enabled"><i></i></label></div>
+      <label class="field" style="margin-top:12px"><span>Durata a schermo <strong id="durLabel"></strong></span><input type="range" min="2" max="15" step="0.5" data-k="durationSec"></label>
+      <div class="settings">
+        <label class="field"><span>Tema</span><select data-k="theme"><option value="light">Chiaro</option><option value="dark">Scuro</option></select></label>
+        <label class="field"><span>Posizione</span><select data-k="position"><option value="center">In alto al centro</option><option value="left">In alto a sinistra</option><option value="right">In alto a destra</option></select></label>
+        <label class="field"><span>Larghezza (px a 1080p)</span><input type="number" min="280" max="900" step="10" data-k="width"></label>
+        <label class="field"><span>Distanza dall'alto (px)</span><input type="number" min="0" max="400" step="2" data-k="topOffset"></label>
+        <label class="field"><span>Scala (0 = automatica)</span><input type="number" min="0" max="4" step="0.05" data-k="scale"></label>
+        <label class="field"><span>Opacità sfondo</span><input type="range" min="0.4" max="1" step="0.02" data-k="opacity"></label>
+      </div>
+      <div class="toggle"><span>Avatar dell'utente<small>Altrimenti icona Twitch</small></span><label class="switch"><input type="checkbox" data-k="showAvatar"><i></i></label></div>
+      <div class="toggle"><span>Mostra il messaggio<small>Testo del primo messaggio sotto il nome</small></span><label class="switch"><input type="checkbox" data-k="showMessage"><i></i></label></div>
+      <div class="toggle"><span>Anche quando sei offline<small>Di norma solo durante la live</small></span><label class="switch"><input type="checkbox" data-k="notifyWhenOffline"><i></i></label></div>
+      <div class="toggle"><span>Ignora i tuoi messaggi</span><label class="switch"><input type="checkbox" data-k="ignoreBroadcaster"><i></i></label></div>
+      <div class="toggle"><span>Includi chat condivisa<small>Chatter di altri canali in Shared Chat</small></span><label class="switch"><input type="checkbox" data-k="includeSharedChat"><i></i></label></div>
+      <label class="field" style="margin-top:12px"><span>Testo secondario</span><input type="text" maxlength="80" data-k="subtitle"></label>
+      <label class="field"><span>Etichetta orario</span><input type="text" maxlength="20" data-k="timeLabel"></label>
+      <label class="field"><span>Utenti ignorati (bot), separati da virgola</span><textarea data-k="ignoreUsers" spellcheck="false"></textarea></label>
+
+    </section>
+
+    <!-- Utenti notificati -->
+    <section class="card span-7">
+      <div class="card-head">
+        <h2>Utenti notificati in questa live</h2>
+        <button class="btn sm danger" id="reset">Azzera lista…</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Utente</th><th>Ora</th><th>Primo messaggio</th><th></th></tr></thead>
+          <tbody id="notifiedBody"><tr><td colspan="4" class="empty">Nessun utente ancora</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Suono notifiche -->
+    <section class="card span-5" id="soundCard">
+      <div class="card-head"><h2>Suono notifiche</h2><span class="badge" id="soundBadge">Predefinito</span></div>
+
+      <div class="sound-current">
+        <button class="play-btn" id="soundPlay" aria-label="Ascolta il suono" title="Ascolta">
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+          <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></svg>
+        </button>
+        <div class="sound-meta">
+          <strong id="soundName">Ding di sistema</strong>
+          <span class="small muted" id="soundDetail">Suono sintetizzato, royalty-free</span>
+        </div>
+      </div>
+
+      <div class="upload-status" id="uploadStatus" role="status" aria-live="polite" hidden>
+        <div class="upload-text"><span id="uploadText"></span><span id="uploadPct"></span></div>
+        <div class="progress"><i id="uploadBar"></i></div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="soundFile" accept=".mp3,.wav,.ogg,.m4a,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a" hidden>
+        <div class="row">
+          <label class="btn primary sm" for="soundFile" id="soundPick">Carica audio</label>
+          <button class="btn sm danger" id="soundRemove" hidden>Ripristina predefinito</button>
+        </div>
+        <p class="small muted" style="margin:8px 0 0">MP3, WAV, OGG o M4A · massimo <span id="soundMax">10 MB</span>. Puoi anche trascinare il file qui.</p>
+      </div>
+
+      <div class="toggle" style="margin-top:6px"><span>Suono attivo</span><label class="switch"><input type="checkbox" data-k="soundEnabled"><i></i></label></div>
+      <label class="field" style="margin-top:10px"><span>Volume <strong id="volLabel"></strong></span><input type="range" min="0" max="1" step="0.05" data-k="volume" id="volume"></label>
+      <button class="btn" id="soundTest">Testa notifica completa</button>
+      <p class="small muted" style="margin:8px 0 0">Il widget OBS aggiorna il suono da solo: non serve ricaricare la sorgente.</p>
+    </section>
+
+    <!-- Simulatore -->
+    <section class="card span-5">
+      <div class="card-head"><h2>Simulatore chat</h2></div>
+      <p class="small muted" style="margin-top:0">Invia un messaggio finto attraverso la stessa logica dei messaggi reali: il primo messaggio di un utente notifica, i successivi vengono ignorati.</p>
+      <div class="settings">
+        <label class="field"><span>Nome utente</span><input type="text" id="simName" value="Mario"></label>
+        <label class="field"><span>Messaggio</span><input type="text" id="simMsg" value="Ciao!"></label>
+      </div>
+      <div class="row"><button class="btn" id="simSend">Invia messaggio</button><button class="btn sm" id="simRandom">Utente casuale</button></div>
+      <p class="small" id="simResult" style="min-height:20px;margin:10px 0 0"></p>
+    </section>
+
+    <!-- Log -->
+    <section class="card span-7">
+      <div class="card-head"><h2>Eventi</h2></div>
+      <div class="logs" id="logs" aria-live="off"></div>
+    </section>
+  </div>
+</div>
+
+<dialog id="resetDialog">
+  <h3>Azzerare la lista?</h3>
+  <p class="muted" style="margin:0">Tutti gli utenti di questa live riceveranno di nuovo la notifica al loro prossimo messaggio. L'operazione non si può annullare.</p>
+  <div class="row"><button class="btn" value="cancel" id="resetCancel">Annulla</button><button class="btn primary" id="resetConfirm" style="background:var(--bad);color:#fff">Azzera</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="/overlay/sound.js"></script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

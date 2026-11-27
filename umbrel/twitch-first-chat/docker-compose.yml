@@ -1,0 +1,24 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: twitch-first-chat_web_1
+      APP_PORT: 3977
+      # OBS cannot sign in to Umbrel, so only the overlay routes are public.
+      # They are protected by the app's own secret overlay key; the dashboard
+      # and its API stay behind Umbrel login and the app password.
+      PROXY_AUTH_WHITELIST: "/overlay,/overlay/*,/ws/overlay,/sound/custom,/fonts/*"
+
+  web:
+    image: ghcr.io/michaelpiu/twitch-first-chat:1.0.0@sha256:IMAGE_DIGEST
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 10s
+    environment:
+      ADMIN_PASSWORD: ${APP_PASSWORD}
+      DATA_DIR: /data
+      PORT: 3977
+    volumes:
+      - ${APP_DATA_DIR}/data:/data

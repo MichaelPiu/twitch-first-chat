@@ -1,0 +1,297 @@
+/* Notifica stile iOS "Liquid Glass" per OBS Browser Source.
+   Font: Inter (licenza OFL, servita localmente) come alternativa a SF Pro;
+   sui Mac viene preferito il font di sistema.
+
+   Il vetro è composto da strati sovrapposti, tutti animati solo con
+   transform/opacity (GPU):
+     .lg-fill   riempimento traslucido + gradienti + ombre interne
+     .lg-tint   riflesso colorato preso dal colore dell'utente in chat
+     .lg-sheen  highlight speculare superiore + riflesso che scorre
+     .lg-rim    bordo sottile luminoso (più chiaro dove "batte la luce")
+   In un browser con contenuto dietro, il vetro sfoca e rifrange (SVG
+   displacement). In OBS lo sfondo della pagina è trasparente: la scena non è
+   visibile al widget, quindi la profondità viene dalla luce simulata. */
+
+@font-face {
+  font-family: "InterVar";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  --s: 1;                       /* scala (1 = 1920x1080) */
+  --w: 440px;
+  --top: 28px;
+  --bg-alpha: .72;              /* opacità del vetro (dashboard) */
+  --accent-rgb: 145 70 255;     /* colore utente (riflesso) */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "InterVar", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+
+  /* Tema chiaro */
+  --glass: 250 250 252;
+  --hi-top: .55;                /* intensità highlight superiore */
+  --hi-mid: .14;
+  --rim-hi: .95;
+  --rim-lo: .18;
+  --inner-light: .75;
+  --fg: #0a0a0c;
+  --fg2: rgba(40, 40, 48, .66);
+  --shadow:
+    0 calc(1px * var(--s)) calc(2px * var(--s)) rgba(0, 0, 0, .06),
+    0 calc(8px * var(--s)) calc(22px * var(--s)) rgba(0, 0, 0, .13),
+    0 calc(22px * var(--s)) calc(50px * var(--s)) rgba(0, 0, 0, .16);
+}
+:root[data-theme="dark"] {
+  --glass: 28 28 32;
+  --hi-top: .26;
+  --hi-mid: .05;
+  --rim-hi: .55;
+  --rim-lo: .06;
+  --inner-light: .22;
+  --fg: #fff;
+  --fg2: rgba(235, 235, 245, .62);
+  --shadow:
+    0 calc(1px * var(--s)) calc(2px * var(--s)) rgba(0, 0, 0, .25),
+    0 calc(8px * var(--s)) calc(22px * var(--s)) rgba(0, 0, 0, .32),
+    0 calc(22px * var(--s)) calc(50px * var(--s)) rgba(0, 0, 0, .36);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent !important;
+}
+body { font-family: var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: calc(var(--top) * var(--s)) calc(28px * var(--s)) 0;
+}
+:root[data-position="left"] .stage { justify-content: flex-start; }
+:root[data-position="right"] .stage { justify-content: flex-end; }
+
+/* ---- Contenitore ---------------------------------------------------------- */
+
+.banner {
+  --r: calc(30px * var(--s));
+  position: relative;
+  box-sizing: border-box;
+  width: calc(var(--w) * var(--s));
+  max-width: calc(100vw - 32px);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  color: var(--fg);
+  isolation: isolate;
+  overflow: hidden;
+  visibility: hidden;
+  transform: translate3d(0, -160%, 0);
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+  /* Vetro: sfocatura e saturazione di ciò che sta dietro. */
+  -webkit-backdrop-filter: blur(calc(22px * var(--s))) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(calc(22px * var(--s))) saturate(190%) brightness(1.04);
+}
+/* Rifrazione (attivata via JS solo dove il motore la supporta). */
+.banner.refract {
+  /* Prima la sfocatura leggera, poi la distorsione: le forme dietro restano
+     riconoscibili ma "piegate" come attraverso una lente. */
+  -webkit-backdrop-filter: blur(calc(7px * var(--s))) url(#lg-refract) saturate(185%) brightness(1.05);
+  backdrop-filter: blur(calc(7px * var(--s))) url(#lg-refract) saturate(185%) brightness(1.05);
+}
+.banner.on { visibility: visible; }
+
+.banner > div { border-radius: inherit; }
+.lg-fill, .lg-tint, .lg-sheen, .lg-rim { position: absolute; inset: 0; pointer-events: none; }
+
+/* Riempimento: tinta traslucida + gradienti multilivello + luce interna. */
+.lg-fill {
+  z-index: 0;
+  background:
+    linear-gradient(180deg,
+      rgb(255 255 255 / var(--hi-mid)) 0%,
+      rgb(255 255 255 / calc(var(--hi-mid) * .35)) 48%,
+      rgb(255 255 255 / 0) 100%),
+    linear-gradient(135deg,
+      rgb(var(--glass) / calc(var(--bg-alpha) * .92)) 0%,
+      rgb(var(--glass) / var(--bg-alpha)) 55%,
+      rgb(var(--glass) / calc(var(--bg-alpha) * 1.05)) 100%);
+  box-shadow:
+    inset 0 calc(1px * var(--s)) calc(1px * var(--s)) rgb(255 255 255 / var(--inner-light)),
+    inset 0 calc(-1px * var(--s)) calc(2px * var(--s)) rgb(0 0 0 / .06),
+    inset 0 0 calc(18px * var(--s)) rgb(255 255 255 / calc(var(--inner-light) * .3));
+}
+
+/* Riflesso colorato (colore chat dell'utente), molto discreto. */
+.lg-tint {
+  z-index: 1;
+  background:
+    radial-gradient(55% 140% at 6% 50%, rgb(var(--accent-rgb) / .22), rgb(var(--accent-rgb) / 0) 70%),
+    radial-gradient(40% 120% at 100% 100%, rgb(var(--accent-rgb) / .08), rgb(var(--accent-rgb) / 0) 70%);
+  mix-blend-mode: soft-light;
+  opacity: .9;
+}
+
+/* Highlight speculare in alto + riflesso diagonale che scorre. */
+.lg-sheen {
+  z-index: 2;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 60% at 28% -18%, rgb(255 255 255 / var(--hi-top)), rgb(255 255 255 / 0) 62%),
+    linear-gradient(180deg, rgb(255 255 255 / calc(var(--hi-top) * .5)) 0, rgb(255 255 255 / 0) calc(2px * var(--s)));
+}
+.lg-sheen i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 60%;
+  background: linear-gradient(100deg,
+    rgb(255 255 255 / 0) 0%,
+    rgb(255 255 255 / calc(var(--hi-top) * .32)) 45%,
+    rgb(255 255 255 / calc(var(--hi-top) * .55)) 52%,
+    rgb(255 255 255 / 0) 100%);
+  transform: translate3d(0, 0, 0) skewX(-12deg);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Bordo luminoso: gradiente mascherato sul solo perimetro (1px). */
+.lg-rim {
+  z-index: 3;
+  padding: max(1px, calc(1px * var(--s)));
+  background: linear-gradient(155deg,
+    rgb(255 255 255 / var(--rim-hi)) 0%,
+    rgb(255 255 255 / calc(var(--rim-hi) * .45)) 18%,
+    rgb(255 255 255 / var(--rim-lo)) 40%,
+    rgb(255 255 255 / calc(var(--rim-lo) * .6)) 62%,
+    rgb(255 255 255 / calc(var(--rim-hi) * .5)) 88%,
+    rgb(255 255 255 / calc(var(--rim-hi) * .8)) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* ---- Contenuto ------------------------------------------------------------ */
+
+.lg-content {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: calc(12px * var(--s));
+  padding: calc(14px * var(--s)) calc(18px * var(--s)) calc(14px * var(--s)) calc(14px * var(--s));
+}
+
+.icon {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(40px * var(--s));
+  height: calc(40px * var(--s));
+}
+.avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: #9146ff;
+  box-shadow: 0 0 0 calc(.5px * var(--s)) rgb(0 0 0 / .08);
+}
+.app-icon {
+  position: absolute;
+  right: calc(-3px * var(--s));
+  bottom: calc(-3px * var(--s));
+  width: calc(18px * var(--s));
+  height: calc(18px * var(--s));
+  border-radius: calc(5.5px * var(--s));
+  background: linear-gradient(160deg, #a970ff, #8a3ffc 60%, #772ce8);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 0 0 calc(1.5px * var(--s)) rgb(var(--glass) / .95),
+    inset 0 calc(.5px * var(--s)) 0 rgb(255 255 255 / .45);
+}
+.app-icon svg { width: 66%; height: 66%; }
+
+/* Senza avatar: icona app a grandezza piena, come le notifiche iOS standard. */
+.no-avatar .avatar { display: none; }
+.no-avatar .app-icon {
+  position: static;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(10px * var(--s));
+  box-shadow: inset 0 calc(1px * var(--s)) 0 rgb(255 255 255 / .4), 0 calc(1px * var(--s)) calc(3px * var(--s)) rgb(0 0 0 / .15);
+}
+.no-avatar .app-icon svg { width: 58%; height: 58%; }
+
+.content { flex: 1 1 auto; min-width: 0; }
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: calc(8px * var(--s));
+}
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: calc(15.5px * var(--s));
+  font-weight: 640;
+  letter-spacing: -.014em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.time {
+  flex: 0 0 auto;
+  font-size: calc(13px * var(--s));
+  font-weight: 450;
+  color: var(--fg2);
+  letter-spacing: -.005em;
+}
+.body {
+  font-size: calc(15px * var(--s));
+  font-weight: 420;
+  line-height: 1.3;
+  letter-spacing: -.012em;
+  margin-top: calc(1px * var(--s));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.msg {
+  font-size: calc(14.5px * var(--s));
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  margin-top: calc(3px * var(--s));
+  color: var(--fg2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.msg:empty { display: none; }
+
+.unlock {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  font: 600 14px var(--font);
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(0, 0, 0, .72);
+  color: #fff;
+  cursor: pointer;
+}

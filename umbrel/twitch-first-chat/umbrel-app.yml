@@ -1,0 +1,49 @@
+manifestVersion: 1
+id: twitch-first-chat
+storage:
+  dataRoot: data
+category: media
+name: Twitch First Chat
+version: "1.0.0"
+tagline: iOS-style notification in OBS when a viewer chats for the first time
+description: >-
+  Twitch First Chat shows an elegant iOS-style "Liquid Glass" notification, with sound, in your OBS scene the first time each viewer writes in your chat during the current stream. Later messages from the same viewer are ignored until your next stream.
+
+
+  Setup is done entirely from the browser: open the app, sign in with the password shown by Umbrel, enter the Client ID and Client Secret of your own Twitch application (free, from dev.twitch.tv), then press "Connect Twitch" and enter the code on twitch.tv/activate. Finally copy the overlay URL from the dashboard into an OBS Browser Source.
+
+
+  Features:
+
+
+  - One notification per viewer per stream, identified by Twitch user ID, with automatic reset when a new stream starts
+
+  - Official Twitch EventSub over WebSocket: no polling and no ports to open on your router
+
+  - Duplicate protection across reconnects and restarts, with state stored in SQLite
+
+  - Light and dark glass themes, size and position settings, 1080p and 1440p ready
+
+  - Upload your own notification sound (MP3, WAV, OGG, M4A) or use the built-in one
+
+  - Built-in chat simulator and test notification
+
+
+  Not affiliated with or endorsed by Twitch.
+releaseNotes: ""
+
+developer: MichaelPiu
+website: https://github.com/MichaelPiu/twitch-first-chat
+dependencies: []
+repo: https://github.com/MichaelPiu/twitch-first-chat
+support: https://github.com/MichaelPiu/twitch-first-chat/issues
+
+port: 3977
+gallery: []
+path: ""
+
+defaultUsername: ""
+deterministicPassword: true
+
+submitter: MichaelPiu
+submission: https://github.com/getumbrel/umbrel-apps/pull/PR_NUMBER

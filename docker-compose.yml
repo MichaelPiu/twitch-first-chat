@@ -1,0 +1,28 @@
+# Installazione self-hosted con l'immagine pubblicata (nessuna compilazione,
+# nessun codice sorgente necessario sul server).
+# Su Umbrel è consigliata l'installazione dall'App Store (vedi README).
+services:
+  twitch-first-chat:
+    # Versione fissa: cambiala per aggiornare o tornare a una versione precedente.
+    image: ghcr.io/michaelpiu/twitch-first-chat:${TFC_VERSION:-1.0.0}
+    container_name: twitch-first-chat
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    env_file: .env
+    environment:
+      PORT: 3977
+      DATA_DIR: /data
+    ports:
+      # Solo rete locale: non inoltrare questa porta sul router.
+      - "${HOST_PORT:-3977}:3977"
+    volumes:
+      - ./data:/data
+    mem_limit: 160m
+    cpus: 0.5
+    stop_grace_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

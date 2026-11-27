@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Chat · Accesso</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <main class="login">
+    <form class="card" id="form">
+      <div class="brand">
+        <div class="brand-icon"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4.3 2 3 5.4v13.8h4.7V22h2.6l2.6-2.8h3.9l5.2-5.2V2H4.3Zm15.9 11.1-3 3h-4.7l-2.6 2.6v-2.6H5.9V3.7h14.3v9.4Z"/><path fill="currentColor" d="M15.5 6.8h1.8v5.1h-1.8zM10.8 6.8h1.8v5.1h-1.8z"/></svg></div>
+        <div><h1>First Chat</h1><small>Dashboard notifiche</small></div>
+      </div>
+      <label class="field"><span>Password</span><input type="password" id="pwd" autocomplete="current-password" required autofocus></label>
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn primary" style="width:100%;justify-content:center" type="submit">Accedi</button>
+      <p class="muted small" style="margin:14px 0 0">Su Umbrel usa la password che Umbrel mostra quando apri l'app. Con Docker è in <code>ADMIN_PASSWORD</code> (file <code>.env</code>) oppure, se non impostata, in <code>data/admin-password.txt</code>.</p>
+    </form>
+  </main>
+  <script src="/admin/login.js"></script>
+</body>
+</html>

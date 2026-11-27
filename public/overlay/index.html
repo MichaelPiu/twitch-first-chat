@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Chat Overlay</title>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/overlay/overlay.css">
+</head>
+<body>
+  <!-- Filtro SVG per la rifrazione del contenuto sottostante (Chromium/OBS). -->
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="lg-refract" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="11" result="noise"/>
+      <feGaussianBlur in="noise" stdDeviation="2.5" result="soft"/>
+      <feDisplacementMap in="SourceGraphic" in2="soft" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <div class="stage" id="stage" aria-live="polite">
+    <div class="banner" id="banner" role="status">
+      <div class="lg-fill" aria-hidden="true"></div>
+      <div class="lg-tint" aria-hidden="true"></div>
+      <div class="lg-sheen" aria-hidden="true"><i></i></div>
+      <div class="lg-rim" aria-hidden="true"></div>
+      <div class="lg-content">
+        <div class="icon" id="icon">
+          <img class="avatar" id="avatar" alt="" decoding="async" referrerpolicy="no-referrer">
+          <span class="app-icon" id="appIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4.3 2 3 5.4v13.8h4.7V22h2.6l2.6-2.8h3.9l5.2-5.2V2H4.3Zm15.9 11.1-3 3h-4.7l-2.6 2.6v-2.6H5.9V3.7h14.3v9.4Z"/><path fill="currentColor" d="M15.5 6.8h1.8v5.1h-1.8zM10.8 6.8h1.8v5.1h-1.8z"/></svg>
+          </span>
+        </div>
+        <div class="content">
+          <div class="row">
+            <span class="title" id="title"></span>
+            <span class="time" id="time">adesso</span>
+          </div>
+          <div class="body" id="body"></div>
+          <div class="msg" id="msg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="unlock" id="unlock" hidden>Clicca per attivare l'audio</button>
+  <script src="/overlay/sound.js"></script>
+  <script src="/overlay/overlay.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+node_modules
+data
+backups
+test
+scripts
+docs
+umbrel
+.github
+.claude
+.git
+.env
+.env.*
+*.md
+docker-compose*.yml
+.DS_Store

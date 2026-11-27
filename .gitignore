@@ -1,0 +1,25 @@
+# Dipendenze
+node_modules/
+
+# Dati runtime: database SQLite, token, password generata, audio caricati
+/data/
+*.db
+*.db-shm
+*.db-wal
+admin-password.txt
+custom-sound
+/sounds/
+
+# Configurazione locale e segreti
+.env
+.env.*
+!.env.example
+
+# Backup, log e temporanei
+/backups/
+*.log
+*.tmp
+.DS_Store
+
+# Strumenti locali
+.claude/
