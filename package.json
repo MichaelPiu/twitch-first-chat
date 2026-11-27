@@ -11,7 +11,7 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning src/server.js",
     "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
-    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/*.test.js",
     "demo": "node --disable-warning=ExperimentalWarning scripts/demo.mjs",
     "lint": "node scripts/lint.mjs"
   },
