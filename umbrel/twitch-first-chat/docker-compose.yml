@@ -11,7 +11,7 @@ services:
       PROXY_AUTH_WHITELIST: "/overlay,/overlay/*,/ws/overlay,/sound/custom,/fonts/*"
 
   web:
-    image: ghcr.io/michaelpiu/twitch-first-chat:1.0.0@sha256:IMAGE_DIGEST
+    image: ghcr.io/michaelpiu/twitch-first-chat:1.0.0@sha256:433cedea39345649bf9e06af73c8837890e93e89d8bf18ff8ba10b04cea24bb5
     user: "1000:1000"
     init: true
     restart: on-failure
