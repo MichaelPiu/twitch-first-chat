@@ -46,7 +46,7 @@ Offline messages are ignored by default (configurable). Common bots and the broa
 The app is packaged following the official Umbrel App Store guidelines and is distributed through a community app store:
 
 1. In umbrelOS open **App Store → ⋯ → Community App Stores**.
-2. Add `https://github.com/MichaelPiu/umbrel-app-store` and open it.
+2. Add `https://github.com/MichaelPiu/umbrel-store-michaelpiu` and open it.
 3. Install **Twitch First Chat** and open it. Sign in with the password Umbrel shows for the app.
 4. Continue with [Twitch setup](#twitch-setup).
 

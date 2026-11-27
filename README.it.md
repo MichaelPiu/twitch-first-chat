@@ -60,7 +60,7 @@ Account da autorizzare: quello del **canale** (consigliato). In alternativa un a
 ### Su Umbrel (consigliato, nessun terminale)
 
 1. In umbrelOS apri **App Store → ⋯ → Community App Stores**.
-2. Aggiungi `https://github.com/MichaelPiu/umbrel-app-store` e aprilo.
+2. Aggiungi `https://github.com/MichaelPiu/umbrel-store-michaelpiu` e aprilo.
 3. Installa **Twitch First Chat** e aprila. La password della dashboard è quella mostrata da Umbrel per l'app.
 
 I dati stanno nella cartella dati dell'app su Umbrel e sono inclusi nei backup di Umbrel. Gli aggiornamenti arrivano dall'App Store.

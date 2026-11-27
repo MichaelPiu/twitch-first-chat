@@ -5,7 +5,7 @@
 It is kept here for a possible future submission; it has not been submitted.
 
 The app is currently distributed through the community app store
-[MichaelPiu/umbrel-app-store](https://github.com/MichaelPiu/umbrel-app-store), where the
+[MichaelPiu/umbrel-store-michaelpiu](https://github.com/MichaelPiu/umbrel-store-michaelpiu), where the
 app ID is `michaelpiu-twitch-first-chat`.
 
 Notes for reviewers:
